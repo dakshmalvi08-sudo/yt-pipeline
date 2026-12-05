@@ -34,3 +34,4 @@ jobs:
       - name: Run upload pipeline
         run: |
           python scripts/yt_upload.py --auto
+
