@@ -1,0 +1,36 @@
+name: Daily 3x3 Pipeline
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Python and ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip
+          pip3 install google-api-python-client google-auth-oauthlib google-auth-httplib2 yt-dlp
+
+      - name: Write client_secret.json
+        run: |
+          mkdir -p scripts out
+          cat > scripts/client_secret.json << 'EOF'
+          {"installed":{"client_id":"1074420415358-hlkpkbv59pm29cu1n3b71bldqm0bandp.apps.googleusercontent.com","project_id":"yt-factory-513015","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","auth_provider_x509_cert_url":"https://www.googleapis.com/oauth2/v1/certs","client_secret":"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","redirect_uris":["http://localhost"]}}
+          EOF
+
+      - name: Write token.json
+        run: |
+          cat > scripts/token.json << 'EOF'
+          {"token": "ya29.a...0207", "refresh_token": "1//0g1...sejU", "token_uri": "https://oauth2.googleapis.com/token", "client_id": "1074420415358-hlkpkbv59pm29cu1n3b71bldqm0bandp.apps.googleusercontent.com", "client_secret": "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", "scopes": ["https://www.googleapis.com/auth/youtube.upload"], "universe_domain": "googleapis.com", "account": "", "expiry": "2026-12-05T10:18:45.338237Z"}
+          EOF
+
+      - name: Run upload pipeline
+        run: |
+          python scripts/yt_upload.py --auto
