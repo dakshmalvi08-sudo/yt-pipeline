@@ -1,0 +1,42 @@
+name: Daily 3x3 Pipeline
+
+# Runs at 04:00 UTC every day → 10:00 IST
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:        # allows you to start it manually
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      # ---- checkout repo -------------------------------------------------
+      - uses: actions/checkout@v4
+
+      # ---- install Python, ffmpeg and required libraries -----------------
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip
+          pip3 install --quiet google-api-python-client google-auth-oauthlib google-auth-httplib2 yt-dlp
+
+      # ---- write OAuth files from the secrets ----------------------------
+      - name: Write client_secret.json
+        run: |
+          mkdir -p scripts out
+          cat > scripts/client_secret.json << 'EOF'
+          ${{ secrets.CLIENT_SECRET_JSON }}
+          EOF
+
+      - name: Write token.json
+        run: |
+          cat > scripts/token.json << 'EOF'
+          ${{ secrets.TOKEN_JSON }}
+          EOF
+
+      # ---- run the uploader ------------------------------------------------
+      - name: Run upload pipeline
+        run: |
+          python scripts/yt_upload.py --auto
