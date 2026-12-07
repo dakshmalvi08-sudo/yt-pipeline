@@ -213,3 +213,4 @@ def main():
     upload(service, video_path, title, desc, [t.strip() for t in tags if t.strip()])
 if __name__ == "__main__":
     main()
+  
